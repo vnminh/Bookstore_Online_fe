@@ -1,0 +1,141 @@
+/*
+ * Theme "Mực & Giấy" — nguồn sự thật duy nhất về màu, font, bo góc.
+ * Quy tắc dùng: xem docs/UI_THEME.md. KHÔNG viết mã màu hex trong component.
+ */
+@import 'tailwindcss';
+
+/* Dark mode bật bằng class "dark" trên <html> (xem src/shared/lib/color-mode.ts) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Nền và chữ */
+  --background: #f7f8fb;
+  --surface: #ffffff;
+  --surface-muted: #eef1f6;
+  --foreground: #172033;
+  --muted-foreground: #5b6478;
+  --border: #dde2ec;
+  --input: #cfd6e3;
+  --ring: #1f3a6e;
+
+  /* Thương hiệu */
+  --primary: #1f3a6e;
+  --primary-hover: #18305c;
+  --primary-foreground: #ffffff;
+  --accent: #ffc83d;
+  --accent-hover: #f2b81f;
+  --accent-foreground: #172033;
+
+  /* Thương mại */
+  --price: #c2272d;
+  --star: #e6a700;
+
+  /* Trạng thái (chữ / nền nhạt) */
+  --info: #1f3a6e;
+  --info-bg: #e5ecf8;
+  --success: #17663a;
+  --success-bg: #e3f4ea;
+  --warning: #8a5a00;
+  --warning-bg: #fff3d1;
+  --danger: #a3202a;
+  --danger-bg: #fde6e7;
+  --neutral: #4a5263;
+  --neutral-bg: #eceff4;
+}
+
+.dark {
+  --background: #0f1522;
+  --surface: #172033;
+  --surface-muted: #1d2940;
+  --foreground: #e6eaf2;
+  --muted-foreground: #9aa4b8;
+  --border: #2a3550;
+  --input: #34415f;
+  --ring: #8fb0ee;
+
+  --primary: #8fb0ee;
+  --primary-hover: #a9c3f3;
+  --primary-foreground: #0f1522;
+  --accent: #ffc83d;
+  --accent-hover: #ffd466;
+  --accent-foreground: #172033;
+
+  --price: #ff7a7f;
+  --star: #f5b82e;
+
+  --info: #a9c3f3;
+  --info-bg: #1f2f4f;
+  --success: #6fd19a;
+  --success-bg: #163626;
+  --warning: #ffd27a;
+  --warning-bg: #3a2e12;
+  --danger: #ff9097;
+  --danger-bg: #42191d;
+  --neutral: #b4bccb;
+  --neutral-bg: #262f42;
+
+  color-scheme: dark;
+}
+
+/* Ánh xạ token -> class Tailwind: bg-primary, text-muted-foreground, border-border, ... */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-price: var(--price);
+  --color-star: var(--star);
+
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-neutral: var(--neutral);
+  --color-neutral-bg: var(--neutral-bg);
+}
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+  }
+  body {
+    @apply bg-background font-sans text-[15px] leading-relaxed text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold text-balance text-foreground;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
