@@ -58,7 +58,7 @@ function StoreHeader() {
           />
         </form>
 
-        <nav className="ml-auto flex items-center gap-1 sm:ml-0">
+        <nav className="ml-auto flex flex-wrap items-center justify-end gap-1 sm:ml-0">
           <Link to="/books" className={navLink} activeProps={navLinkActive}>
             Sách
           </Link>

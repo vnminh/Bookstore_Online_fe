@@ -23,6 +23,7 @@ export interface ProblemDetail {
   title?: string
   status: number
   detail?: string
+  code?: string // mã lỗi nghiệp vụ, vd AUTH_ACCOUNT_LOCKED, ACCOUNT_EMAIL_TAKEN
   errors?: Record<string, string> // lỗi theo từng trường của form
 }
 
@@ -31,6 +32,11 @@ export function getProblem(error: unknown): ProblemDetail | null {
     return error.response.data
   }
   return null
+}
+
+/** Lỗi theo từng trường (400 VALIDATION_FAILED) để gắn vào đúng ô nhập; rỗng nếu không có. */
+export function getFieldErrors(error: unknown): Record<string, string> {
+  return getProblem(error)?.errors ?? {}
 }
 
 /** Câu thông báo lỗi để hiện cho người dùng. */
