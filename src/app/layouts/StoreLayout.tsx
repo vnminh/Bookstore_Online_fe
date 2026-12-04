@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
+import { CartNavLink } from '@/shared/cart/CartNavLink'
 import { ThemeToggle } from '@/shared/components/layout/ThemeToggle'
 import { Button } from '@/shared/components/ui/Button'
 import { buttonClass } from '@/shared/components/ui/button-styles'
@@ -64,9 +65,7 @@ function StoreHeader() {
           </Link>
           {hasRole('CUSTOMER') && (
             <>
-              <Link to="/cart" className={navLink} activeProps={navLinkActive}>
-                Giỏ hàng
-              </Link>
+              <CartNavLink className={navLink} activeClassName={navLinkActive.className} />
               <Link to="/account/orders" className={navLink} activeProps={navLinkActive}>
                 Đơn hàng
               </Link>

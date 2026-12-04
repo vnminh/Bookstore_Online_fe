@@ -61,6 +61,8 @@ interface ConfirmDialogProps {
   /** Bắt buộc nhập lý do trước khi xác nhận (theo UI_THEME: hành động nguy hiểm). */
   requireReason?: boolean
   reasonLabel?: string
+  /** Lý do gợi ý (bấm để điền nhanh, vẫn sửa được), vd lý do hủy đơn thường gặp. */
+  reasonSuggestions?: string[]
   pending?: boolean
   error?: unknown
   onConfirm: (reason: string) => void
@@ -76,6 +78,7 @@ export function ConfirmDialog({
   tone = 'primary',
   requireReason = false,
   reasonLabel = 'Lý do',
+  reasonSuggestions = [],
   pending = false,
   error,
   onConfirm,
@@ -87,6 +90,7 @@ export function ConfirmDialog({
         tone={tone}
         requireReason={requireReason}
         reasonLabel={reasonLabel}
+        reasonSuggestions={reasonSuggestions}
         pending={pending}
         error={error}
         onConfirm={onConfirm}
@@ -96,7 +100,8 @@ export function ConfirmDialog({
   )
 }
 
-interface ConfirmBodyProps extends Pick<ConfirmDialogProps, 'confirmLabel' | 'reasonLabel' | 'pending' | 'error' | 'onConfirm'> {
+interface ConfirmBodyProps
+  extends Pick<ConfirmDialogProps, 'confirmLabel' | 'reasonLabel' | 'reasonSuggestions' | 'pending' | 'error' | 'onConfirm'> {
   tone: 'primary' | 'danger'
   requireReason: boolean
   onCancel: () => void
@@ -107,6 +112,7 @@ function ConfirmBody({
   tone,
   requireReason,
   reasonLabel = 'Lý do',
+  reasonSuggestions = [],
   pending,
   error,
   onConfirm,
@@ -125,6 +131,21 @@ function ConfirmBody({
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
+      {requireReason && reasonSuggestions.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Lý do gợi ý">
+          {reasonSuggestions.map((suggestion) => (
+            <Button
+              key={suggestion}
+              size="sm"
+              variant={reason === suggestion ? 'primary' : 'outline'}
+              aria-pressed={reason === suggestion}
+              onClick={() => setReason(suggestion)}
+            >
+              {suggestion}
+            </Button>
+          ))}
+        </div>
+      )}
       {requireReason && (
         <Textarea
           id="confirm-reason"
