@@ -11,13 +11,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [hasSession, setHasSession] = useState(hasStoredSession)
 
-  useEffect(() => tokenStorage.subscribe(() => setHasSession(hasStoredSession())), [])
+  useEffect(
+    () =>
+      tokenStorage.subscribe(() => {
+        const stored = hasStoredSession()
+        // Phiên bị xóa (đăng xuất, hoặc bị khóa/đổi vai trò nên refresh thất bại): bỏ luôn thông tin người dùng cũ
+        // để lần đăng nhập sau không thoáng thấy vai trò cũ.
+        if (!stored) queryClient.removeQueries({ queryKey: authKeys.me })
+        setHasSession(stored)
+      }),
+    [queryClient],
+  )
 
   const me = useQuery({
     queryKey: authKeys.me,
     queryFn: getMe,
     enabled: hasSession,
     staleTime: 5 * 60_000,
+    // Hỏi lại server định kỳ và khi quay lại tab: tài khoản bị khóa hoặc đổi vai trò thì 401, refresh token đã
+    // bị thu hồi nên http.ts xóa phiên và router đưa về /login ngay, không phải đợi người dùng bấm gì đó.
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: 'always',
     retry: false,
   })
 

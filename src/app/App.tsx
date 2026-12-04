@@ -11,9 +11,11 @@ function RouterWithAuth() {
   const auth = useAuth()
 
   // Đăng nhập / đăng xuất thì chạy lại beforeLoad (kiểm tra quyền) của các route
+  // Không chạy khi còn 'loading': lúc đó RouterProvider chưa được gắn context nên beforeLoad sẽ không thấy `auth`.
+  const ready = auth.status !== 'loading'
   useEffect(() => {
-    void router.invalidate()
-  }, [auth.user])
+    if (ready) void router.invalidate()
+  }, [auth.user, ready])
 
   if (auth.status === 'loading') return <PageSpinner />
   return <RouterProvider router={router} context={{ auth }} />

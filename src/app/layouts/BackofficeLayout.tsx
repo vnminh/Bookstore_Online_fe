@@ -24,7 +24,7 @@ export function BackofficeLayout() {
   const items = MENU.filter((item) => user && (item.roles as readonly Role[]).includes(user.role))
 
   return (
-    <div className="grid min-h-dvh md:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="border-b border-border bg-surface md:border-r md:border-b-0">
         <div className="flex items-center justify-between px-4 py-4">
           <Link to="/" className="font-heading text-lg font-bold text-primary">
@@ -49,7 +49,7 @@ export function BackofficeLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-end gap-3 border-b border-border bg-surface px-4 py-3">
+        <header className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-b border-border bg-surface px-4 py-3">
           {user && (
             <p className="text-sm">
               <span className="font-semibold">{user.fullName}</span>{' '}
