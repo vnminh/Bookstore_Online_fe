@@ -1,39 +1,41 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/shared/auth/useAuth'
-import { cartApi } from './cart.api'
+import { addCartItem, clearCart, getCart, removeCartItem, updateCartItem } from './cart.api'
 import type { AddCartItemRequest, Cart } from './cart.dto'
 
-export const cartKey = ['cart'] as const
+export const cartKeys = {
+  detail: ['cart'] as const,
+}
 
 /** Giỏ của khách đang đăng nhập. Chỉ gọi API khi role là CUSTOMER. */
 export function useCart() {
   const { hasRole } = useAuth()
-  return useQuery({ queryKey: cartKey, queryFn: cartApi.get, enabled: hasRole('CUSTOMER') })
+  return useQuery({ queryKey: cartKeys.detail, queryFn: getCart, enabled: hasRole('CUSTOMER') })
 }
 
-/** Mọi API giỏ trả về giỏ mới: ghi thẳng vào cache, không cần tải lại. */
-function useCartMutation<TVars>(fn: (vars: TVars) => Promise<Cart>) {
+/** API giỏ trả về giỏ mới: ghi thẳng vào cache, không cần tải lại. */
+function useCartMutation<TVariables>(mutationFn: (variables: TVariables) => Promise<Cart>) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: fn,
-    onSuccess: (cart) => queryClient.setQueryData(cartKey, cart),
+    mutationFn,
+    onSuccess: (cart) => queryClient.setQueryData(cartKeys.detail, cart),
   })
 }
 
 export function useAddToCart() {
-  return useCartMutation((body: AddCartItemRequest) => cartApi.add(body))
+  return useCartMutation((request: AddCartItemRequest) => addCartItem(request))
 }
 
 export function useUpdateCartItem() {
   return useCartMutation(({ bookId, quantity }: { bookId: string; quantity: number }) =>
-    cartApi.update(bookId, quantity),
+    updateCartItem(bookId, quantity),
   )
 }
 
 export function useRemoveCartItem() {
-  return useCartMutation((bookId: string) => cartApi.remove(bookId))
+  return useCartMutation((bookId: string) => removeCartItem(bookId))
 }
 
 export function useClearCart() {
-  return useCartMutation(() => cartApi.clear())
+  return useCartMutation(() => clearCart())
 }

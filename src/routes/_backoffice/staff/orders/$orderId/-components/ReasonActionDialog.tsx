@@ -1,5 +1,4 @@
-import { getErrorMessage } from '@/shared/api/types'
-import { ReasonDialog } from '@/shared/components/ui/ReasonDialog'
+import { ConfirmDialog } from '@/shared/components/ui/Dialog'
 import type { ReasonAction } from '../../-dto/staff-orders.dto'
 import { useReasonAction } from '../../-hooks/useStaffOrders'
 
@@ -27,22 +26,32 @@ const COPY: Record<ReasonAction, { title: string; description: string; confirm: 
 interface ReasonActionDialogProps {
   orderId: string
   action: ReasonAction
+  open: boolean
   onClose: () => void
 }
 
-export function ReasonActionDialog({ orderId, action, onClose }: ReasonActionDialogProps) {
+export function ReasonActionDialog({ orderId, action, open, onClose }: ReasonActionDialogProps) {
   const mutation = useReasonAction(orderId, action)
   const copy = COPY[action]
+
+  function close() {
+    mutation.reset()
+    onClose()
+  }
+
   return (
-    <ReasonDialog
+    <ConfirmDialog
+      open={open}
+      onClose={close}
       title={copy.title}
       description={copy.description}
-      suggestions={copy.suggestions}
       confirmLabel={copy.confirm}
+      tone="danger"
+      requireReason
+      reasonSuggestions={copy.suggestions}
       pending={mutation.isPending}
-      error={mutation.isError ? getErrorMessage(mutation.error) : null}
+      error={mutation.error}
       onConfirm={(reason) => mutation.mutate(reason, { onSuccess: onClose })}
-      onClose={onClose}
     />
   )
 }

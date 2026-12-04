@@ -34,11 +34,20 @@ async function refreshAccessToken(): Promise<string | null> {
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
+// 401 ở các lệnh này là "sai thông tin" / "token hỏng", không phải access token hết hạn: không thử refresh.
+// (/auth/me thì khác: tải lại trang mất access token trong bộ nhớ nên phải refresh.)
+const NO_REFRESH_URL = /^\/auth\/(login|register|refresh|logout)/
+
 http.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as RetriableConfig | undefined
-    if (error.response?.status !== 401 || !original || original._retried) {
+    if (
+      error.response?.status !== 401 ||
+      !original ||
+      original._retried ||
+      NO_REFRESH_URL.test(original.url ?? '')
+    ) {
       throw error
     }
     original._retried = true

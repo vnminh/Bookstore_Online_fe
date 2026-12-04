@@ -25,7 +25,6 @@ export function StaffOrderFilters({ status, q, onChange }: StaffOrderFiltersProp
         <Select
           id="status-filter"
           label="Trạng thái"
-          hideLabel
           value={status ?? ''}
           onChange={(e) => onChange({ status: (e.target.value || undefined) as OrderStatus | undefined, q })}
         >
@@ -38,8 +37,8 @@ export function StaffOrderFilters({ status, q, onChange }: StaffOrderFiltersProp
         </Select>
       </div>
       <form role="search" onSubmit={handleSearch} className="flex flex-1 flex-wrap gap-2">
-        <label htmlFor="order-search" className="sr-only">
-          Tìm theo mã đơn hoặc số điện thoại
+        <label htmlFor="order-search" className="w-full text-sm font-medium">
+          Tìm theo mã đơn hoặc SĐT
         </label>
         <input
           id="order-search"

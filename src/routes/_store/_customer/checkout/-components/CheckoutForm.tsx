@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
-import { getErrorMessage } from '@/shared/api/types'
+import { getErrorMessage, getFieldErrors, getProblem } from '@/shared/api/types'
 import type { CheckoutIssue } from '@/shared/cart/cart.dto'
 import { CartIssueList } from '@/shared/cart/CartIssueList'
 import { OrderTotals } from '@/shared/components/order/OrderTotals'
@@ -9,9 +9,8 @@ import { buttonClass } from '@/shared/components/ui/button-styles'
 import { Card } from '@/shared/components/ui/Card'
 import { EmptyState } from '@/shared/components/ui/EmptyState'
 import { Textarea } from '@/shared/components/ui/Textarea'
-import { getOrderingProblem } from '@/shared/dto/order'
 import { formatVnd } from '@/shared/lib/format'
-import type { CheckoutPreview, CheckoutRejectedProblem, PriceChangedProblem } from '../-dto/checkout.dto'
+import type { CheckoutAddress, CheckoutPreview, CheckoutRejectedProblem, PriceChangedProblem } from '../-dto/checkout.dto'
 import { usePlaceOrder } from '../-hooks/useCheckout'
 import { AddressPicker } from './AddressPicker'
 import { CheckoutLines } from './CheckoutLines'
@@ -20,14 +19,16 @@ const NOTE_MAX = 500
 
 interface CheckoutFormProps {
   preview: CheckoutPreview
+  /** Sổ địa chỉ của profile, mặc định đứng đầu. */
+  addresses: CheckoutAddress[]
   /** Tải lại giá, tồn kho sau khi backend báo đổi giá hoặc có sách lỗi. */
   onStale: () => void
 }
 
-export function CheckoutForm({ preview, onStale }: CheckoutFormProps) {
+export function CheckoutForm({ preview, addresses, onStale }: CheckoutFormProps) {
   const navigate = useNavigate()
   const place = usePlaceOrder()
-  const { cart, addresses } = preview
+  const { cart } = preview
   const [addressId, setAddressId] = useState<string | null>(
     () => (addresses.find((a) => a.isDefault) ?? addresses[0])?.id ?? null,
   )
@@ -52,7 +53,8 @@ export function CheckoutForm({ preview, onStale }: CheckoutFormProps) {
         onSuccess: (order) =>
           void navigate({ to: '/account/orders/$orderId', params: { orderId: order.id }, search: { placed: true } }),
         onError: (e) => {
-          const problem = getOrderingProblem(e)
+          const problem = getProblem(e)
+          const errors = getFieldErrors(e)
           if (problem?.code === 'ORDER_PRICE_CHANGED') {
             const total = (problem as PriceChangedProblem).newTotal
             setPriceNotice(`Giá sách vừa thay đổi, tổng tiền mới là ${formatVnd(total)}. Vui lòng kiểm tra lại rồi bấm Đặt hàng.`)
@@ -60,8 +62,8 @@ export function CheckoutForm({ preview, onStale }: CheckoutFormProps) {
           } else if (problem?.code === 'CHECKOUT_REJECTED') {
             setRejected((problem as CheckoutRejectedProblem).issues)
             onStale()
-          } else if (problem?.errors) {
-            setFieldErrors(problem.errors)
+          } else if (Object.keys(errors).length > 0) {
+            setFieldErrors(errors)
           } else {
             setError(getErrorMessage(e))
           }

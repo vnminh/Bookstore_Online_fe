@@ -15,19 +15,21 @@ const REASON_ACTIONS: Array<{ action: OrderAction; path: ReasonAction; label: st
 export function StaffOrderActions({ orderId, actions }: { orderId: string; actions: OrderAction[] }) {
   const [open, setOpen] = useState<'confirm' | ReasonAction | null>(null)
   if (actions.length === 0) return null
+  const available = REASON_ACTIONS.filter((a) => actions.includes(a.action))
+  const close = () => setOpen(null)
 
   return (
     <div className="flex flex-wrap gap-2">
       {actions.includes('CONFIRM') && <Button onClick={() => setOpen('confirm')}>Xác nhận đơn</Button>}
-      {REASON_ACTIONS.filter((a) => actions.includes(a.action)).map((a) => (
+      {available.map((a) => (
         <Button key={a.path} variant="danger" onClick={() => setOpen(a.path)}>
           {a.label}
         </Button>
       ))}
-      {open === 'confirm' && <ConfirmOrderDialog orderId={orderId} onClose={() => setOpen(null)} />}
-      {open && open !== 'confirm' && (
-        <ReasonActionDialog key={open} orderId={orderId} action={open} onClose={() => setOpen(null)} />
-      )}
+      {actions.includes('CONFIRM') && <ConfirmOrderDialog orderId={orderId} open={open === 'confirm'} onClose={close} />}
+      {available.map((a) => (
+        <ReasonActionDialog key={a.path} orderId={orderId} action={a.path} open={open === a.path} onClose={close} />
+      ))}
     </div>
   )
 }

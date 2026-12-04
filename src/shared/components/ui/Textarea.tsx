@@ -1,5 +1,5 @@
 import type { TextareaHTMLAttributes } from 'react'
-import { fieldClass } from './field-styles'
+import { cn } from '@/shared/lib/cn'
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   id: string
@@ -8,7 +8,7 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   hint?: string
 }
 
-export function Textarea({ id, label, error, hint, className, ...rest }: TextareaProps) {
+export function Textarea({ id, label, error, hint, className, rows = 3, ...rest }: TextareaProps) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
   return (
     <div className="grid gap-1.5">
@@ -17,10 +17,15 @@ export function Textarea({ id, label, error, hint, className, ...rest }: Textare
       </label>
       <textarea
         id={id}
-        rows={3}
+        rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={fieldClass(Boolean(error), `py-2 ${className ?? ''}`)}
+        className={cn(
+          'rounded-lg border border-input bg-surface px-3 py-2 text-sm placeholder:text-muted-foreground',
+          'focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25',
+          error && 'border-danger',
+          className,
+        )}
         {...rest}
       />
       {error ? (

@@ -1,4 +1,3 @@
-import { getProblem, type ProblemDetail } from '@/shared/api/types'
 import type { OrderStatus } from './status'
 
 /** Kiểu đơn hàng dùng ở cả trang khách và trang NVBH (khớp ordering.application.query). */
@@ -58,18 +57,3 @@ export interface OrderDetail {
   history: StatusChange[]
   actions: OrderAction[]
 }
-
-export interface ReasonRequest {
-  reason: string
-}
-
-/** ProblemDetail của module ordering có thêm `code` (vd ORDER_INVALID_TRANSITION). */
-export interface OrderingProblem extends ProblemDetail {
-  code?: string
-}
-
-export function getOrderingProblem<T extends OrderingProblem = OrderingProblem>(error: unknown): T | null {
-  return getProblem(error) as T | null
-}
-
-export const REASON_MAX_LENGTH = 500

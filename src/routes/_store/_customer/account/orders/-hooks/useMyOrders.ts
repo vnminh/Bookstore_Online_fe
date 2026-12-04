@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { myOrdersApi } from '../-api/my-orders.api'
+import { cancelMyOrder, getMyOrder, listMyOrders } from '../-api/my-orders.api'
 
 export const myOrdersKeys = {
   all: ['my-orders'] as const,
@@ -10,19 +10,19 @@ export const myOrdersKeys = {
 export function useMyOrders(page: number) {
   return useQuery({
     queryKey: myOrdersKeys.list(page),
-    queryFn: () => myOrdersApi.list(page),
+    queryFn: () => listMyOrders(page),
     placeholderData: keepPreviousData,
   })
 }
 
 export function useMyOrder(orderId: string) {
-  return useQuery({ queryKey: myOrdersKeys.detail(orderId), queryFn: () => myOrdersApi.detail(orderId) })
+  return useQuery({ queryKey: myOrdersKeys.detail(orderId), queryFn: () => getMyOrder(orderId) })
 }
 
 export function useCancelMyOrder(orderId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (reason: string) => myOrdersApi.cancel(orderId, { reason }),
+    mutationFn: (reason: string) => cancelMyOrder(orderId, reason),
     onSuccess: (order) => {
       queryClient.setQueryData(myOrdersKeys.detail(orderId), order)
       void queryClient.invalidateQueries({ queryKey: myOrdersKeys.all, refetchType: 'inactive' })

@@ -8,15 +8,10 @@ export interface StaffOrderListParams {
   size?: number
 }
 
-/** GET /staff/shippers: shipper đang hoạt động. */
+/** GET /staff/shippers: shipper đang hoạt động. Identity chưa có họ tên nên chỉ có email. */
 export interface ShipperOption {
   id: string
-  fullName: string
   email: string
-}
-
-export interface ConfirmOrderRequest {
-  shipperId: string
 }
 
 /** Thao tác cần lý do, khớp đường dẫn POST /staff/orders/{id}/<action>. */

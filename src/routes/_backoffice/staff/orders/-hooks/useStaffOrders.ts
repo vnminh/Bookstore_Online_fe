@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { OrderDetail } from '@/shared/dto/order'
-import { staffOrdersApi } from '../-api/staff-orders.api'
+import { applyReasonAction, confirmOrder, getStaffOrder, listShippers, listStaffOrders } from '../-api/staff-orders.api'
 import type { ReasonAction, StaffOrderListParams } from '../-dto/staff-orders.dto'
 
 export const staffOrdersKeys = {
@@ -13,17 +13,17 @@ export const staffOrdersKeys = {
 export function useStaffOrders(params: StaffOrderListParams) {
   return useQuery({
     queryKey: staffOrdersKeys.list(params),
-    queryFn: () => staffOrdersApi.list(params),
+    queryFn: () => listStaffOrders(params),
     placeholderData: keepPreviousData,
   })
 }
 
 export function useStaffOrder(orderId: string) {
-  return useQuery({ queryKey: staffOrdersKeys.detail(orderId), queryFn: () => staffOrdersApi.detail(orderId) })
+  return useQuery({ queryKey: staffOrdersKeys.detail(orderId), queryFn: () => getStaffOrder(orderId) })
 }
 
 export function useShippers() {
-  return useQuery({ queryKey: staffOrdersKeys.shippers, queryFn: staffOrdersApi.shippers, staleTime: 5 * 60_000 })
+  return useQuery({ queryKey: staffOrdersKeys.shippers, queryFn: listShippers, staleTime: 5 * 60_000 })
 }
 
 /** Sau mỗi thao tác: cập nhật chi tiết bằng kết quả trả về; lỗi (vd người khác vừa xử lý) thì tải lại. */
@@ -40,9 +40,9 @@ function useOrderMutation<TVars>(orderId: string, fn: (vars: TVars) => Promise<O
 }
 
 export function useConfirmOrder(orderId: string) {
-  return useOrderMutation(orderId, (shipperId: string) => staffOrdersApi.confirm(orderId, { shipperId }))
+  return useOrderMutation(orderId, (shipperId: string) => confirmOrder(orderId, shipperId))
 }
 
 export function useReasonAction(orderId: string, action: ReasonAction) {
-  return useOrderMutation(orderId, (reason: string) => staffOrdersApi.withReason(orderId, action, { reason }))
+  return useOrderMutation(orderId, (reason: string) => applyReasonAction(orderId, action, reason))
 }

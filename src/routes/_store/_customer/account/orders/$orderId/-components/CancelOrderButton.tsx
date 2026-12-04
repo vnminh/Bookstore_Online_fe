@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { getErrorMessage } from '@/shared/api/types'
 import { Button } from '@/shared/components/ui/Button'
-import { ReasonDialog } from '@/shared/components/ui/ReasonDialog'
+import { ConfirmDialog } from '@/shared/components/ui/Dialog'
 import { useCancelMyOrder } from '../../-hooks/useMyOrders'
 
 const SUGGESTIONS = [
@@ -15,26 +14,29 @@ export function CancelOrderButton({ orderId }: { orderId: string }) {
   const [open, setOpen] = useState(false)
   const cancel = useCancelMyOrder(orderId)
 
+  function close() {
+    cancel.reset()
+    setOpen(false)
+  }
+
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>
         Hủy đơn
       </Button>
-      {open && (
-        <ReasonDialog
-          title="Hủy đơn hàng?"
-          description="Đơn chưa được xác nhận nên có thể hủy ngay. Vui lòng cho cửa hàng biết lý do."
-          suggestions={SUGGESTIONS}
-          confirmLabel="Hủy đơn"
-          pending={cancel.isPending}
-          error={cancel.isError ? getErrorMessage(cancel.error) : null}
-          onConfirm={(reason) => cancel.mutate(reason, { onSuccess: () => setOpen(false) })}
-          onClose={() => {
-            cancel.reset()
-            setOpen(false)
-          }}
-        />
-      )}
+      <ConfirmDialog
+        open={open}
+        onClose={close}
+        title="Hủy đơn hàng?"
+        description="Đơn chưa được xác nhận nên có thể hủy ngay. Vui lòng cho cửa hàng biết lý do."
+        confirmLabel="Hủy đơn"
+        tone="danger"
+        requireReason
+        reasonSuggestions={SUGGESTIONS}
+        pending={cancel.isPending}
+        error={cancel.error}
+        onConfirm={(reason) => cancel.mutate(reason, { onSuccess: () => setOpen(false) })}
+      />
     </>
   )
 }

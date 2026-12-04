@@ -1,8 +1,8 @@
 import { cn } from '@/shared/lib/cn'
-import type { AddressOption } from '../-dto/checkout.dto'
+import { formatAddress, type CheckoutAddress } from '../-dto/checkout.dto'
 
 interface AddressPickerProps {
-  addresses: AddressOption[]
+  addresses: CheckoutAddress[]
   value: string | null
   onChange: (id: string) => void
 }
@@ -32,7 +32,7 @@ export function AddressPicker({ addresses, value, onChange }: AddressPickerProps
               {a.receiverName} · {a.receiverPhone}
               {a.isDefault && <span className="ml-2 text-xs font-normal text-muted-foreground">(mặc định)</span>}
             </span>
-            <span className="text-muted-foreground">{a.fullAddress}</span>
+            <span className="text-muted-foreground">{formatAddress(a)}</span>
           </span>
         </label>
       ))}
