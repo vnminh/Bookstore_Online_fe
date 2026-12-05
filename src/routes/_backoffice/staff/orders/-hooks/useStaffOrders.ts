@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { storeBooksKey } from '@/shared/catalog/store-books'
 import type { OrderDetail } from '@/shared/dto/order'
 import { applyReasonAction, confirmOrder, getStaffOrder, listShippers, listStaffOrders } from '../-api/staff-orders.api'
 import type { ReasonAction, StaffOrderListParams } from '../-dto/staff-orders.dto'
@@ -34,6 +35,7 @@ function useOrderMutation<TVars>(orderId: string, fn: (vars: TVars) => Promise<O
     onSuccess: (order) => {
       queryClient.setQueryData(staffOrdersKeys.detail(orderId), order)
       void queryClient.invalidateQueries({ queryKey: ['staff-orders', 'list'] })
+      void queryClient.invalidateQueries({ queryKey: storeBooksKey }) // số còn bán được đã đổi
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: staffOrdersKeys.detail(orderId) }),
   })

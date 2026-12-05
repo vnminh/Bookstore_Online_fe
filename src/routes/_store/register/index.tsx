@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { homePathFor } from '@/shared/auth/home-path'
-import { AuthAside } from '../-components/AuthAside'
+import { BookIllustration } from '../-components/BookIllustration'
 import { PageHeader } from '@/shared/components/layout/PageHeader'
 import { RegisterForm } from './-components/RegisterForm'
 
@@ -17,9 +17,9 @@ function RegisterPage() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Đăng ký" description="Tạo tài khoản khách hàng để đặt sách và trả tiền khi nhận hàng." />
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
         <RegisterForm />
-        <AuthAside />
+        <BookIllustration />
       </div>
     </div>
   )

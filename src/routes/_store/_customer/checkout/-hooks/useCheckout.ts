@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { cartKeys } from '@/shared/cart/useCart'
+import { storeBooksKey } from '@/shared/catalog/store-books'
 import { getCheckoutPreview, getProfileAddresses, placeOrder } from '../-api/checkout.api'
 import type { PlaceOrderRequest } from '../-dto/checkout.dto'
 
@@ -33,6 +34,7 @@ export function usePlaceOrder() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: cartKeys.detail })
       void queryClient.invalidateQueries({ queryKey: ['my-orders'] })
+      void queryClient.invalidateQueries({ queryKey: storeBooksKey }) // số còn bán được đã đổi
     },
   })
 }

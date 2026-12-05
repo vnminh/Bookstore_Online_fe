@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { PageHeader } from '@/shared/components/layout/PageHeader'
-import { TodoNotice } from '@/shared/components/layout/TodoNotice'
 import { OrderInfo } from '@/shared/components/order/OrderInfo'
 import { OrderLinesTable } from '@/shared/components/order/OrderLinesTable'
 import { OrderTimeline } from '@/shared/components/order/OrderTimeline'
@@ -13,6 +12,7 @@ import { PageSpinner } from '@/shared/components/ui/Spinner'
 import { ORDER_STATUS } from '@/shared/dto/status'
 import { useMyOrder } from '../-hooks/useMyOrders'
 import { CancelOrderButton } from './-components/CancelOrderButton'
+import { OrderReviews } from './-components/OrderReviews'
 
 interface MyOrderSearch {
   /** true khi vừa đặt xong: hiện lời cảm ơn. */
@@ -68,10 +68,7 @@ function MyOrderDetailPage() {
             <OrderLinesTable lines={o.lines} />
             <OrderTotals subtotal={o.subtotal} shippingFee={o.shippingFee} total={o.total} />
           </Card>
-          {o.status === 'DELIVERED' && (
-            // Phần đánh giá do module review làm: gắn vào từng dòng đơn (orderLineId = line.id)
-            <TodoNotice owner="module review (Dev 2)" tasks={['Viết đánh giá từng dòng đơn khi đơn đã giao']} />
-          )}
+          {o.status === 'DELIVERED' && <OrderReviews lines={o.lines} />}
           <Card className="grid gap-4">
             <h2 className="text-xl">Thông tin giao hàng</h2>
             <OrderInfo order={o} />
