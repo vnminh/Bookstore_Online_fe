@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { storeBooksKey } from '@/shared/catalog/store-books'
 import { cancelMyOrder, getMyOrder, listMyOrders } from '../-api/my-orders.api'
 
 export const myOrdersKeys = {
@@ -26,6 +27,7 @@ export function useCancelMyOrder(orderId: string) {
     onSuccess: (order) => {
       queryClient.setQueryData(myOrdersKeys.detail(orderId), order)
       void queryClient.invalidateQueries({ queryKey: myOrdersKeys.all, refetchType: 'inactive' })
+      void queryClient.invalidateQueries({ queryKey: storeBooksKey }) // số còn bán được đã đổi
     },
   })
 }

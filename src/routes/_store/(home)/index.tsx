@@ -6,6 +6,8 @@ import { ErrorState } from '@/shared/components/ui/ErrorState'
 import { PageSpinner } from '@/shared/components/ui/Spinner'
 import { BookGrid } from '../-components/BookGrid'
 import { useStoreBooks } from '../-hooks/useStoreBooks'
+import { BestSellerGrid } from './-components/BestSellerGrid'
+import { useBestSellers } from './-hooks/useBestSellers'
 
 export const Route = createFileRoute('/_store/(home)/')({
   component: HomePage,
@@ -13,6 +15,7 @@ export const Route = createFileRoute('/_store/(home)/')({
 
 function HomePage() {
   const latest = useStoreBooks({ size: 8 })
+  const bestSellers = useBestSellers(8)
 
   return (
     <div className="grid gap-8">
@@ -26,6 +29,13 @@ function HomePage() {
           ? <ErrorState error={latest.error} onRetry={() => void latest.refetch()} />
           : latest.data.content.length === 0 ? <EmptyState title="Chưa có sách mới" />
           : <BookGrid books={latest.data.content} />}
+      </section>
+      <section className="grid gap-4" aria-labelledby="best-sellers">
+        <h2 id="best-sellers" className="text-xl">Sách bán chạy</h2>
+        {bestSellers.isPending ? <PageSpinner /> : bestSellers.isError
+          ? <ErrorState error={bestSellers.error} onRetry={() => void bestSellers.refetch()} />
+          : bestSellers.data.length === 0 ? <EmptyState title="Chưa có sách bán chạy" />
+          : <BestSellerGrid books={bestSellers.data} />}
       </section>
     </div>
   )
