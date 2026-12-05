@@ -18,7 +18,27 @@ export interface Dashboard {
     remittedAmount: number
     outstandingByShipper: ShipperCash[]
   }
+  /** Đầu sách và sách sắp hết (hiện tại, không theo kỳ). */
+  stock: {
+    activeBooks: number
+    hiddenBooks: number
+    /** Sách đang bán có số bán được nhỏ hơn hoặc bằng ngưỡng này là sắp hết. */
+    lowStockThreshold: number
+    /** Tổng số sách sắp hết (kể cả hết hẳn); `lowStock` chỉ có tối đa `top` cuốn. */
+    lowStockCount: number
+    lowStock: LowStockBook[]
+  }
   generatedAt: string
+}
+
+/** `available = onHand - reserved` (đã trừ phần đang giữ cho đơn chưa giao). Sách chưa từng nhập kho có cả ba số bằng 0. */
+export interface LowStockBook {
+  bookId: string
+  /** null nếu không còn tìm thấy sách trong danh mục. */
+  title: string | null
+  onHand: number
+  reserved: number
+  available: number
 }
 
 export interface BestSeller {

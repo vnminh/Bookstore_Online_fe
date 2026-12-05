@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PageHeader } from '@/shared/components/layout/PageHeader'
-import { TodoNotice } from '@/shared/components/layout/TodoNotice'
 import { Button } from '@/shared/components/ui/Button'
 import { ErrorState } from '@/shared/components/ui/ErrorState'
 import { PageSpinner } from '@/shared/components/ui/Spinner'
@@ -11,6 +10,7 @@ import { KpiTiles } from './-components/KpiTiles'
 import { OrdersByStatus } from './-components/OrdersByStatus'
 import { OutstandingCashCard } from './-components/OutstandingCashCard'
 import { RangePicker } from './-components/RangePicker'
+import { StockCard } from './-components/StockCard'
 import type { DashboardParams } from './-dto/dashboard.dto'
 import { useDashboard } from './-hooks/useDashboard'
 
@@ -48,11 +48,10 @@ function DashboardPage() {
           <OrdersByStatus counts={data.ordersByStatus} />
           <OutstandingCashCard rows={data.cash.outstandingByShipper} />
         </div>
-        <BestSellersTable books={data.bestSellers} />
-        <TodoNotice
-          owner="dashboard (Dev 4), chờ cổng thống kê của inventory và catalog (Dev 2)"
-          tasks={['Sách sắp hết hàng (tồn thấp)', 'Số đầu sách đang bán / đã ẩn']}
-        />
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <BestSellersTable books={data.bestSellers} />
+          <StockCard stock={data.stock} />
+        </div>
       </>
     )
 
@@ -63,7 +62,7 @@ function DashboardPage() {
         description={
           data
             ? `Từ ${formatDay(data.range.from)} đến ${formatDay(data.range.to)} · cập nhật ${formatDateTime(data.generatedAt)}`
-            : 'Doanh thu, đơn hàng và tiền COD của cửa hàng'
+            : 'Doanh thu, đơn hàng, tiền COD và tồn kho của cửa hàng'
         }
         actions={
           <Button variant="outline" loading={dashboard.isFetching && !dashboard.isPending} onClick={() => void dashboard.refetch()}>
